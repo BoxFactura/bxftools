@@ -43,7 +43,8 @@ pack() {
 # A distro binary plus every shared library it links, named by the soname it
 # looks up. glibc is left out: every host has it, and it must match the host.
 pack_native() {
-  local name=$1 binary=$2 dir="$work/$name"
+  local name=$1 binary=$2
+  local dir="$work/$name"
   mkdir -p "$dir"
   install -m755 "$binary" "$dir/$(basename "$binary")"
   ldd "$binary" | awk '$2 == "=>" && $3 ~ /^\// { print $1, $3 }' | while read -r soname path; do
