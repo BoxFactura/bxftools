@@ -1,0 +1,12 @@
+# Installed with --no-deps: eml_parser 1.17.0 requires `cchardet`, which has no
+# wheel for Python >= 3.10 and no longer builds. faust-cchardet is the
+# maintained fork and provides the same `cchardet` module. Pinned to what the
+# old emlunpack bundle shipped, so attachment parsing behaves the same.
+eml_parser==1.17.0
+faust-cchardet==2.1.19
+python-dateutil==2.9.0.post0
+six==1.16.0
+publicsuffixlist==0.7.11
+file-magic==0.4.0
+regex==2024.11.6
+pathvalidate==2.5.0

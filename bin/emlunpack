@@ -1,0 +1,12 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Writes out the attachments of every .eml in a folder (src/emlunpack),
+# replacing the emlunpack gem.
+
+lib = File.expand_path("../lib", __dir__)
+$LOAD_PATH.unshift(lib) if File.directory?(lib) && !$LOAD_PATH.include?(lib)
+
+require "bxftools/payload"
+
+Bxftools::Payload.new("emlunpack").exec!(ARGV)

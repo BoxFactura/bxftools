@@ -1,0 +1,29 @@
+Date: Thu, 01 Jan 2026 00:00:00 +0000
+From: facturas@example.com
+To: bravo@boxfactura.com
+Message-ID: <smoke-test@bxftools>
+Subject: Factura con acentos
+MIME-Version: 1.0
+Content-Type: multipart/mixed;
+ boundary="--==_mimepart_6b0ca610b53e6_48f849b0157d5"
+Content-Transfer-Encoding: 7bit
+
+
+----==_mimepart_6b0ca610b53e6_48f849b0157d5
+Content-Type: text/plain;
+ charset=UTF-8
+Content-Transfer-Encoding: 7bit
+
+Adjunto la factura.
+----==_mimepart_6b0ca610b53e6_48f849b0157d5
+Content-Type: application/xml;
+ filename="=?UTF-8?B?RmFjdHVyYSBzZcOxb3Igw7FhbmTDui54bWw=?="
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment;
+ filename="=?UTF-8?B?RmFjdHVyYSBzZcOxb3Igw7FhbmTDui54bWw=?="
+
+PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPGNmZGk6
+Q29tcHJvYmFudGUgeG1sbnM6Y2ZkaT0iaHR0cDovL3d3dy5zYXQuZ29iLm14
+L2NmZC80IiBUb3RhbD0iMTAwLjAwIi8+Cg==
+
+----==_mimepart_6b0ca610b53e6_48f849b0157d5--

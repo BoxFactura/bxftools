@@ -9,10 +9,20 @@ end
 
 task default: :test
 
-namespace :unar do
-  desc "Rebuild the bundled unar payload from Ubuntu 24.04 (requires Docker)"
-  task :build do
-    sh File.expand_path("script/build_unar.sh", __dir__)
+namespace :payloads do
+  desc "Build bin/*-linux_<arch>.tar.gz in an Ubuntu 22.04 container (needs podman or docker). CI does this on push."
+  task :build, [ :tool ] do |_, args|
+    engine = %w[podman docker].find { |cmd| system("command -v #{cmd} > /dev/null 2>&1") }
+    abort "Install podman (or docker) to build payloads locally" unless engine
+
+    sh engine, "run", "--rm", "-v", "#{__dir__}:/src", "-w", "/src",
+      "-e", "HOST_UID=#{Process.uid}", "-e", "HOST_GID=#{Process.gid}",
+      "ubuntu:22.04", "script/build.sh", args[:tool] || "all"
+  end
+
+  desc "Run every payload in bin/ on this machine"
+  task :smoke do
+    sh File.expand_path("script/smoke_test.sh", __dir__)
   end
 end
 

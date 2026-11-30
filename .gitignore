@@ -2,9 +2,11 @@
 .env
 credentials.json
 bin/bxfpdf-bin
-# unar ships as bxfunar-<suffix>.tar.gz; ignore the dir it expands into on first run
-bin/bxfunar-*
-!bin/bxfunar-*.tar.gz
+# Payloads ship as bin/<name>-linux_<arch>.tar.gz; ignore the dirs they expand
+# into on first run, and scratch dirs left by an interrupted expansion.
+bin/*-linux_*
+!bin/*-linux_*.tar.gz
+bin/.*
 *.gem
 pkg/
 tmp/

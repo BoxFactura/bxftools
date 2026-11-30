@@ -1,0 +1,1 @@
+git+https://github.com/BjarniRunar/pyzipper.git@0e36f24084fb2c06564127d41c33c35cdfba2a92

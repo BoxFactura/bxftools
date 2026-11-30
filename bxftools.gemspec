@@ -8,9 +8,11 @@ Gem::Specification.new do |s|
 
   s.required_ruby_version = ">= 3.1"
 
-  s.files = Dir["lib/**/*", "bin/bxfpdf", "bin/bxfunar", "bin/bxfunar-*.tar.gz", "captcha/*", "credentials.enc", "LICENSE", "README.md"]
+  s.files = Dir["lib/**/*", "bin/bxfpdf", "bin/bxfunar", "bin/bxfzip", "bin/emlunpack", "bin/*-linux_*.tar.gz", "captcha/*", "credentials.enc", "LICENSE", "README.md"]
   s.executables << "bxfpdf"
   s.executables << "bxfunar"
+  s.executables << "bxfzip"
+  s.executables << "emlunpack"
 
   s.require_paths = [ "lib" ]
 

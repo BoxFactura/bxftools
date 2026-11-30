@@ -1,0 +1,78 @@
+# Builds the payloads in bin/ once, on the oldest supported distro, runs every
+# one of them on each supported distro, and only then commits them to the
+# branch that triggered the run.
+#
+# The supported platforms are the `test` matrix below. Dropping the oldest one
+# means moving the `build` container to the next-oldest image too, since that
+# image's glibc is the minimum every payload needs.
+name: Payloads
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "script/build.sh"
+      - "script/smoke_test.sh"
+      - "src/**"
+      - "test/fixtures/payloads/**"
+      - ".github/workflows/payloads.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: payloads-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: ubuntu:22.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash script/build.sh all
+      - uses: actions/upload-artifact@v4
+        with:
+          name: payloads
+          path: bin/*-linux_*.tar.gz
+          if-no-files-found: error
+          retention-days: 1
+
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ["ubuntu:22.04", "ubuntu:24.04", "ubuntu:26.04", "ubuntu:26.10", "debian:12", "debian:13"]
+    container: ${{ matrix.image }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: payloads
+          path: bin
+      - run: bash script/smoke_test.sh
+
+  commit:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: payloads
+          path: bin
+      - name: Commit the payloads
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bin/*-linux_*.tar.gz
+          if git diff --cached --quiet; then
+            echo "Payloads unchanged"
+          else
+            git commit -m "Payloads: build ${GITHUB_SHA::7}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
