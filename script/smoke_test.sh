@@ -23,8 +23,10 @@ trap 'rm -rf "$work"' EXIT
 . /etc/os-release
 echo "# $PRETTY_NAME, $(ldd --version | head -1)"
 
+# In GitHub Actions the ::error line also shows on the run's summary page.
 fail() {
   echo "not ok - $1" >&2
+  [ -z "${GITHUB_ACTIONS:-}" ] || echo "::error::$PRETTY_NAME: not ok - $1"
   exit 1
 }
 
