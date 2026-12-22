@@ -1,7 +1,7 @@
-# sublex: ignore next 2
+# sublex: ignore next 1
 .env
-credentials.json
-bin/bxfpdf-bin
+# bxfpdf ships as lib/bxftools/bxfpdf.wasm.enc (rake pdf:import); never the plain module
+lib/**/*.wasm
 # Payloads ship as bin/<name>-linux_<arch>.tar.gz; ignore the dirs they expand
 # into on first run, and scratch dirs left by an interrupted expansion.
 bin/*-linux_*
