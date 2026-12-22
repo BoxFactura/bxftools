@@ -1,14 +1,2 @@
 inherit_gem:
   rubocop-rails-omakase: rubocop.yml
-
-inherit_mode:
-  merge:
-    - Exclude
-
-AllCops:
-  Exclude:
-    # Copied verbatim from the insensitive_hash_bxf gem (0.4.0); kept in its
-    # original style so it stays diffable against upstream.
-    - "lib/insensitive_hash.rb"
-    - "lib/insensitive_hash/**/*"
-    - "test/insensitive_hash_test.rb"
