@@ -3,6 +3,7 @@ require_relative "bxftools/payload"
 require_relative "bxftools/unar"
 require_relative "bxftools/tidy"
 require_relative "bxftools/pdfdetach"
+require_relative "bxftools/tnef"
 # Formerly the insensitive_hash_bxf gem. Stays a top-level class: rows in the
 # app's database are stored as YAML tagged !ruby/hash-with-ivars:InsensitiveHash.
 require_relative "insensitive_hash"

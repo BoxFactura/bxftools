@@ -24,8 +24,8 @@ class TidyTest < Minitest::Test
     end
   end
 
-  # End-to-end wherever a payload is committed for this architecture.
-  # script/smoke_test.sh runs it on every supported distro in CI.
+  # End-to-end wherever a payload ships for this platform. script/smoke_test.sh
+  # runs it on every supported distro release.
   def test_clean_xml_escapes_bare_ampersands
     skip "no tidy payload for #{Bxftools::Tidy.payload.suffix}" unless Bxftools::Tidy.supported?
 

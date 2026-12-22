@@ -9,12 +9,10 @@ Gem::Specification.new do |s|
   s.required_ruby_version = ">= 3.3" # wasmtime 50
 
   # The bxfpdf module ships encrypted (bxfpdf.wasm.enc), never as a plain .wasm.
-  s.files = Dir["lib/**/*", "bin/bxfpdf", "bin/bxfunar", "bin/bxfzip", "bin/emlunpack", "bin/*-linux_*.tar.gz", "captcha/*", "LICENSE", "README.md"] -
+  # bin/*.tar.gz are the payloads, one per tool and distro release (see Bxftools::Payload).
+  s.executables = %w[bxfpdf bxfunar bxfzip emlunpack tnef]
+  s.files = Dir["lib/**/*", "bin/*.tar.gz", "captcha/*", "LICENSE", "README.md"] + s.executables.map { |name| "bin/#{name}" } -
             Dir["lib/**/*.wasm"]
-  s.executables << "bxfpdf"
-  s.executables << "bxfunar"
-  s.executables << "bxfzip"
-  s.executables << "emlunpack"
 
   s.require_paths = [ "lib" ]
 

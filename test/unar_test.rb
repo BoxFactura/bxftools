@@ -6,8 +6,8 @@ class UnarTest < Minitest::Test
     assert_equal [ "bxfunar", "unar" ], [ Bxftools::Unar.payload.name, Bxftools::Unar.payload.binary ]
   end
 
-  # End-to-end wherever a payload is committed for this architecture.
-  # script/smoke_test.sh runs it on every supported distro in CI.
+  # End-to-end wherever a payload ships for this platform. script/smoke_test.sh
+  # runs it on every supported distro release.
   def test_extracts_a_rar
     skip "no bxfunar payload for #{Bxftools::Unar.payload.suffix}" unless Bxftools::Unar.supported?
 

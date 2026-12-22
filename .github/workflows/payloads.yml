@@ -1,10 +1,9 @@
-# Builds the payloads in bin/ once, on the oldest supported distro, runs every
-# one of them on each supported distro, and only then commits them to the
-# branch that triggered the run.
+# Builds the payloads in bin/ for each distro release in script/platforms, each
+# in a container of its base image, runs them in a fresh container of the same
+# image, and only then commits them to the branch that triggered the run.
 #
-# The supported platforms are the `test` matrix below. Dropping the oldest one
-# means moving the `build` container to the next-oldest image too, since that
-# image's glibc is the minimum every payload needs.
+# script/platforms is the list of supported platforms: a line added there gets
+# built, tested and committed here, and a line removed has its payloads deleted.
 name: Payloads
 
 on:
@@ -12,6 +11,8 @@ on:
   push:
     paths:
       - "script/build.sh"
+      - "script/platform.sh"
+      - "script/platforms"
       - "script/smoke_test.sh"
       - "src/**"
       - "test/fixtures/payloads/**"
@@ -25,34 +26,56 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
+  platforms:
     runs-on: ubuntu-latest
-    container: ubuntu:22.04
+    outputs:
+      images: ${{ steps.list.outputs.images }}
     steps:
       - uses: actions/checkout@v4
-      - run: bash script/build.sh all
-      - uses: actions/upload-artifact@v4
-        with:
-          name: payloads
-          path: bin/*-linux_*.tar.gz
-          if-no-files-found: error
-          retention-days: 1
+      - id: list
+        run: echo "images=$(jq -Rnc '[inputs | select(length > 0)]' script/platforms)" >> "$GITHUB_OUTPUT"
 
-  test:
-    needs: build
+  build:
+    needs: platforms
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        image: ["ubuntu:22.04", "ubuntu:24.04", "ubuntu:26.04", "ubuntu:26.10", "debian:12", "debian:13"]
+        image: ${{ fromJSON(needs.platforms.outputs.images) }}
     container: ${{ matrix.image }}
     steps:
       - uses: actions/checkout@v4
+      - run: bash script/build.sh all
+      - id: platform
+        shell: bash
+        run: . script/platform.sh && echo "suffix=$suffix" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: payloads-${{ steps.platform.outputs.suffix }}
+          path: bin/*-${{ steps.platform.outputs.suffix }}.tar.gz
+          if-no-files-found: error
+          retention-days: 1
+
+  # A fresh container: nothing the build installed is here, only the base image.
+  test:
+    needs: [platforms, build]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ${{ fromJSON(needs.platforms.outputs.images) }}
+    container: ${{ matrix.image }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: platform
+        shell: bash
+        run: . script/platform.sh && echo "suffix=$suffix" >> "$GITHUB_OUTPUT"
+      - run: rm -f bin/*-${{ steps.platform.outputs.suffix }}.tar.gz
       - uses: actions/download-artifact@v4
         with:
-          name: payloads
+          name: payloads-${{ steps.platform.outputs.suffix }}
           path: bin
-      - run: bash script/smoke_test.sh
+      - run: PRISTINE=1 bash script/smoke_test.sh
 
   commit:
     needs: test
@@ -61,15 +84,17 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.ref }}
+      - run: rm -f bin/*.tar.gz
       - uses: actions/download-artifact@v4
         with:
-          name: payloads
+          pattern: payloads-*
           path: bin
+          merge-multiple: true
       - name: Commit the payloads
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add bin/*-linux_*.tar.gz
+          git add -A bin
           if git diff --cached --quiet; then
             echo "Payloads unchanged"
           else

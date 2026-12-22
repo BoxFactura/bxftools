@@ -2,10 +2,9 @@
 .env
 # bxfpdf ships as lib/bxftools/bxfpdf.wasm.enc (rake pdf:import); never the plain module
 lib/**/*.wasm
-# Payloads ship as bin/<name>-linux_<arch>.tar.gz; ignore the dirs they expand
-# into on first run, and scratch dirs left by an interrupted expansion.
-bin/*-linux_*
-!bin/*-linux_*.tar.gz
+# Payloads ship as bin/<name>-<distro>-<version>_<arch>.tar.gz; ignore the dirs
+# they expand into on first run, and scratch dirs left by an interrupted expansion.
+bin/*/
 bin/.*
 *.gem
 pkg/
