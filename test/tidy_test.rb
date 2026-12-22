@@ -3,24 +3,15 @@ require "tmpdir"
 require "fileutils"
 
 class TidyTest < Minitest::Test
+  include FakePayload
+
   def test_ships_as_the_tidy_payload
     assert_equal [ "tidy", "tidy" ], [ Bxftools::Tidy.payload.name, Bxftools::Tidy.payload.binary ]
   end
 
   def test_clean_xml_passes_paths_as_arguments_not_through_a_shell
-    Dir.mktmpdir do |dir|
-      fake = Bxftools::Payload.new("tidy", bin_dir: dir)
-      Dir.mktmpdir do |src|
-        File.write(File.join(src, "tidy"), "#!/bin/sh\nprintf '%s|' \"$@\"\n")
-        File.chmod(0o755, File.join(src, "tidy"))
-        system("tar", "-czf", fake.archive_path, "-C", src, ".", exception: true)
-      end
-
-      with_payload(fake) do
-        result = Bxftools::Tidy.clean_xml("/in/rick's factura.xml", "/out/morty $HOME.xml")
-
-        assert_equal "-q|--indent|auto|--wrap|500|--show-warnings|no|-o|/out/morty $HOME.xml|-xml|/in/rick's factura.xml|", result[:out]
-      end
+    with_fake_payload(Bxftools::Tidy) do
+      assert_equal "-q|--indent|auto|--wrap|500|--show-warnings|no|-o|/out/morty $HOME.xml|-xml|/in/rick's factura.xml|", Bxftools::Tidy.clean_xml("/in/rick's factura.xml", "/out/morty $HOME.xml")[:out]
     end
   end
 
@@ -35,15 +26,5 @@ class TidyTest < Minitest::Test
 
       assert_includes File.read(out), 'Descripcion="Tornillos &amp; tuercas"'
     end
-  end
-
-  private
-
-  def with_payload(payload)
-    saved = Bxftools::Tidy.payload
-    Bxftools::Tidy.instance_variable_set(:@payload, payload)
-    yield
-  ensure
-    Bxftools::Tidy.instance_variable_set(:@payload, saved)
   end
 end

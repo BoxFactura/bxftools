@@ -6,6 +6,6 @@
 lib = File.expand_path("../lib", __dir__)
 $LOAD_PATH.unshift(lib) if File.directory?(lib) && !$LOAD_PATH.include?(lib)
 
-require "bxftools/payload"
+require "bxftools/bxfzip"
 
-Bxftools::Payload.new("bxfzip").exec!(ARGV)
+Bxftools::Bxfzip.exec!(ARGV)

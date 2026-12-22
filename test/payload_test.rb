@@ -72,6 +72,13 @@ class PayloadTest < Minitest::Test
     end
   end
 
+  def test_feeds_the_tool_its_standard_input_byte_for_byte
+    build_archive(script: "cat")
+    bytes = "\xFF\x00winmail\r\n\x1A".b
+
+    assert_equal bytes, @payload.run(stdin_data: bytes)[:out].b
+  end
+
   def test_reports_a_failing_run
     build_archive(exit_code: 3)
 
@@ -142,9 +149,9 @@ class PayloadTest < Minitest::Test
     payload_on(os_release).suffix.rpartition("_").first
   end
 
-  def build_archive(exit_code: 0)
+  def build_archive(exit_code: 0, script: "echo \"args=$*\"\necho \"lib=$LD_LIBRARY_PATH\"")
     Dir.mktmpdir do |src|
-      File.write(File.join(src, "fake-bin"), "#!/bin/sh\necho \"args=$*\"\necho \"lib=$LD_LIBRARY_PATH\"\nexit #{exit_code}\n")
+      File.write(File.join(src, "fake-bin"), "#!/bin/sh\n#{script}\nexit #{exit_code}\n")
       File.chmod(0o755, File.join(src, "fake-bin"))
       FileUtils.mkdir_p(File.join(src, "_internal"))
       File.write(File.join(src, "_internal", "data.txt"), "data\n")

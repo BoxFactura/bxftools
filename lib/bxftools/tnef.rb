@@ -4,9 +4,6 @@ require_relative "payload"
 module Bxftools
   # Ships tnef, replacing the tnef_binary gem. Used to unpack the winmail.dat
   # Outlook attaches to emails. See Payload for how it is packaged.
-  #
-  # The tinnef gem runs whatever command it is given with "-K -C <dir>" and the
-  # winmail.dat on stdin; `bundle exec tnef` (bin/tnef) is that command.
   class Tnef
     class << self
       extend Forwardable
@@ -14,6 +11,13 @@ module Bxftools
 
       def payload
         @payload ||= Payload.new("tnef")
+      end
+
+      # Writes the attachments of a winmail.dat, given as its bytes, into the
+      # existing directory +out_dir+. A wrong checksum is only a warning (-K),
+      # as it was with the tinnef gem.
+      def unpack(winmail, out_dir)
+        run("-K", "-C", out_dir, stdin_data: winmail)
       end
     end
   end

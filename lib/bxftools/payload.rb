@@ -66,13 +66,14 @@ module Bxftools
       binary_path if File.executable?(binary_path)
     end
 
-    # Runs the tool and captures stdout and stderr: { ok:, out: }.
-    def run(*args)
+    # Runs the tool and captures stdout and stderr: { ok:, out: }. +stdin_data+
+    # is what the tool reads from its standard input, byte for byte.
+    def run(*args, stdin_data: nil)
       path = ensure_binary!
       return { ok: false, out: unavailable } unless path
 
-      out, status = Open3.capture2e(env, path, *args.flatten.map(&:to_s))
-      { ok: status.success?, out: out }
+      out, status = Open3.capture2e(env, path, *args.flatten.map(&:to_s), stdin_data: stdin_data.to_s, binmode: true)
+      { ok: status.success?, out: out.force_encoding(Encoding.default_external) }
     end
 
     # Replaces the current process with the tool. Used by the executables in bin/.
