@@ -4,7 +4,9 @@ require "tmpdir"
 class PdfTest < Minitest::Test
   INDY = File.binread(File.expand_path("fixtures/cfdi-indiana-jones.xml", __dir__))
   NOT_A_CFDI = "esto no es XML".freeze
+  # Before 3.3 the attribute was written in lowercase.
   CFDI_3_2 = %(<?xml version="1.0"?><cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/3" version="3.2"/>).freeze
+  CFDI_3_0 = %(<?xml version="1.0"?><cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/3" version="3.0"/>).freeze
   # 10,000 nested elements exhaust the engine's call stack: a real trap.
   TEMPLE_OF_DOOM = %(<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" Version="4.0"><cfdi:Addenda>#{"<a>" * 10_000}#{"</a>" * 10_000}</cfdi:Addenda></cfdi:Comprobante>).freeze
 
@@ -55,10 +57,15 @@ class PdfTest < Minitest::Test
       model["conceptos"].map { |concepto| concepto["descripcion"] }
   end
 
-  def test_rejects_a_cfdi_older_than_3_3
-    error = assert_raises(Bxftools::Pdf::Error) { pdf.render(CFDI_3_2) }
+  def test_renders_a_cfdi_3_2
+    assert_equal "1", page_count(pdf.render(CFDI_3_2))
+    assert_equal "3.2", pdf.model(CFDI_3_2)["version"]
+  end
 
-    assert_equal "CFDI versión no soportada. Se requiere 3.3 o superior. Versión encontrada: no especificada", error.message
+  def test_rejects_a_cfdi_older_than_3_2
+    error = assert_raises(Bxftools::Pdf::Error) { pdf.render(CFDI_3_0) }
+
+    assert_equal "CFDI versión no soportada. Se requiere 3.2 o superior. Versión encontrada: 3.0", error.message
   end
 
   def test_rejects_text_that_is_not_a_cfdi
@@ -171,7 +178,7 @@ class PdfTest < Minitest::Test
   end
 
   def test_reports_the_module_version
-    assert_equal "0.1.0", pdf.version.split(" ").first
+    assert_equal "1.0.0", pdf.version.split(" ").first
   end
 
   def test_compiles_the_module_once_into_the_cache_directory

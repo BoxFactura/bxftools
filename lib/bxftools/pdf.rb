@@ -119,7 +119,7 @@ module Bxftools
       @instance && (@instance.export("memory").to_memory.size * 65_536)
     end
 
-    # Version and build of the module, e.g. "0.1.0 (32acd)".
+    # Version and build of the module, e.g. "1.0.0 (9c3f0)".
     def version
       call("bxfpdf_version").force_encoding(Encoding::UTF_8)
     end
